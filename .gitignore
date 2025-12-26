@@ -1,0 +1,4 @@
+nginx/
+sidecar/
+compose.yaml
+**/*/Dockerfile
