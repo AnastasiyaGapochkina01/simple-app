@@ -1,4 +1,3 @@
-nginx/
-sidecar/
-compose.yaml
-**/*/Dockerfile
+**/*/venv
+**/*/__pycache__
+.env

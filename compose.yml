@@ -1,0 +1,58 @@
+services:
+  zk-registrator:
+    build: ./zk-agent
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      - ZK_HOSTS=62.84.123.185:2181
+      - BACKEND_SERVICE_PATH=/services/backend
+      - FRONTEND_SERVICE_PATH=/services/frontend
+      - BACKEND_PORT=8000
+      - FRONTEND_PORT=8080
+      - BACKEND_HEALTH_URL=http://backend:8000/health
+      - BACKEND_MAX_FAILS=3
+      - BACKEND_HEALTH_INTERVAL=5
+      - ENABLE_BACKEND=true
+      - ENABLE_FRONTEND=true
+      - SERVICE_HOST=89.169.173.3
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_HOST: "http://backend:8000"
+      PUBLIC_HOST: "http://89.169.173.3:8000"
+    ports:
+      - 8080:80
+    depends_on:
+      - backend
+      
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U ${DB_USER} -d ${DB_NAME}'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  backend:
+    build: ./backend
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_HOST: db
+    ports:
+      - 8000:8000
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
